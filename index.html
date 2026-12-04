@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CostoClaro · Costos y ganancias</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">$</span>
+      <div>
+        <h1>CostoClaro</h1>
+        <p>Costos, prorrateo de gastos y ganancia del período</p>
+      </div>
+    </div>
+    <div class="actions">
+      <select data-field="moneda" id="moneda" aria-label="Moneda">
+        <option value="C$">Córdobas (C$)</option>
+        <option value="US$">Dólares (US$)</option>
+      </select>
+      <button id="btnEjemplo" class="btn ghost" type="button">Cargar ejemplo</button>
+      <button id="btnLimpiar" class="btn ghost" type="button">Limpiar</button>
+      <button id="btnImprimir" class="btn" type="button">Imprimir reporte</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- ============ ENTRADAS ============ -->
+    <section class="inputs">
+      <div class="card">
+        <h2><span class="step">1</span> Datos del período</h2>
+        <div class="grid2">
+          <label>Nombre del negocio
+            <input data-field="negocio" type="text" placeholder="Ej. Cafetería La Esquina">
+          </label>
+          <label>Período (mes)
+            <input data-field="periodo" type="month">
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span class="step">2</span> Gastos operativos del mes</h2>
+        <p class="hint">Son los gastos que pagas aunque vendas poco o mucho. El sistema los reparte entre tus productos.</p>
+        <div class="grid3">
+          <label>Agua
+            <span class="money"><span class="cur">C$</span><input data-field="agua" type="number" min="0" step="0.01" placeholder="0.00"></span>
+          </label>
+          <label>Luz
+            <span class="money"><span class="cur">C$</span><input data-field="luz" type="number" min="0" step="0.01" placeholder="0.00"></span>
+          </label>
+          <label>Renta
+            <span class="money"><span class="cur">C$</span><input data-field="renta" type="number" min="0" step="0.01" placeholder="0.00"></span>
+          </label>
+        </div>
+        <h3>Otros gastos operativos</h3>
+        <div id="otros" class="otros"></div>
+        <button id="btnAddGasto" class="btn add" type="button">+ Agregar gasto (salarios, internet, gas…)</button>
+      </div>
+
+      <div class="card">
+        <h2><span class="step">3</span> Productos y ventas</h2>
+        <p class="hint">Costo unitario = lo que te cuesta a ti cada unidad. Precio = lo que cobras.</p>
+        <div class="prod-head">
+          <span>Producto</span><span>Costo unitario</span><span>Precio de venta</span><span>Unidades vendidas</span><span></span>
+        </div>
+        <div id="productos"></div>
+        <button id="btnAddProducto" class="btn add" type="button">+ Agregar producto</button>
+        <label class="metodo">Repartir los gastos operativos según
+          <select data-field="metodo">
+            <option value="ventas">lo que vendió cada producto (C$)</option>
+            <option value="unidades">las unidades vendidas de cada producto</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="card">
+        <h2><span class="step">4</span> Precio sugerido</h2>
+        <p class="hint">Calcula cuánto % subirle al costo de cada producto para cubrir los gastos operativos y dejarte la ganancia que quieres.</p>
+        <div class="grid2">
+          <label>Ganancia que quieres (% del precio de venta)
+            <span class="pct-wrap"><input data-field="margenObjetivo" type="number" min="0" max="90" step="0.5" placeholder="20"><span class="suf">%</span></span>
+          </label>
+          <label>Cómo cargar los gastos al precio
+            <select data-field="metodoPrecio">
+              <option value="costo">proporcional al costo (mismo %)</option>
+              <option value="unidad">igual por unidad (% por producto)</option>
+            </select>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ RESULTADOS ============ -->
+    <section class="results" id="resultados" aria-live="polite"></section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
