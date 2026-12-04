@@ -168,24 +168,48 @@
 
     $('#otros').innerHTML = state.otros.map((g, i) => `
       <div class="fila">
-        <input data-list="otros" data-i="${i}" data-k="nombre" type="text" placeholder="Ej. Salarios" value="${esc(g.nombre)}">
+        <input data-list="otros" data-i="${i}" data-k="nombre" type="text" placeholder="Ej. Salarios" value="${esc(g.nombre)}" aria-label="Nombre del gasto">
         <span class="money"><span class="cur">${esc(state.moneda)}</span>
-          <input data-list="otros" data-i="${i}" data-k="monto" type="number" min="0" step="0.01" placeholder="0.00" value="${esc(g.monto)}"></span>
+          <input data-list="otros" data-i="${i}" data-k="monto" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00" value="${esc(g.monto)}" aria-label="Monto"></span>
         <button class="icon-btn" type="button" data-del="otros" data-i="${i}" title="Quitar gasto">×</button>
       </div>`).join('');
 
     $('#productos').innerHTML = state.productos.map((p, i) => `
       <div class="prod-row">
-        <input data-list="productos" data-i="${i}" data-k="nombre" type="text" placeholder="Nombre del producto" value="${esc(p.nombre)}">
-        <span class="money"><span class="cur">${esc(state.moneda)}</span>
-          <input data-list="productos" data-i="${i}" data-k="costo" type="number" min="0" step="0.01" placeholder="Costo" value="${esc(p.costo)}"></span>
-        <span class="money"><span class="cur">${esc(state.moneda)}</span>
-          <input data-list="productos" data-i="${i}" data-k="precio" type="number" min="0" step="0.01" placeholder="Precio" value="${esc(p.precio)}"></span>
-        <input data-list="productos" data-i="${i}" data-k="unidades" type="number" min="0" step="1" placeholder="Unidades" value="${esc(p.unidades)}">
-        <button class="icon-btn" type="button" data-del="productos" data-i="${i}" title="Quitar producto">×</button>
+        <label class="cell c-nombre"><span class="mlabel">Producto</span>
+          <input data-list="productos" data-i="${i}" data-k="nombre" type="text" placeholder="Nombre del producto" value="${esc(p.nombre)}"></label>
+        <label class="cell c-costo"><span class="mlabel">Costo unitario</span>
+          <span class="money"><span class="cur">${esc(state.moneda)}</span>
+          <input data-list="productos" data-i="${i}" data-k="costo" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Costo" value="${esc(p.costo)}"></span></label>
+        <label class="cell c-precio"><span class="mlabel">Precio de venta</span>
+          <span class="money"><span class="cur">${esc(state.moneda)}</span>
+          <input data-list="productos" data-i="${i}" data-k="precio" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Precio" value="${esc(p.precio)}"></span></label>
+        <label class="cell c-unid"><span class="mlabel">Unidades vendidas</span>
+          <input data-list="productos" data-i="${i}" data-k="unidades" type="number" inputmode="numeric" min="0" step="1" placeholder="Unidades" value="${esc(p.unidades)}"></label>
+        <button class="icon-btn c-del" type="button" data-del="productos" data-i="${i}" title="Quitar producto">×</button>
       </div>`).join('');
 
     $$('.cur').forEach(c => { c.textContent = state.moneda; });
+  }
+
+  // ---------- Celular: etiquetas de tabla y barra inferior ----------
+  // En pantallas pequeñas las tablas se muestran como tarjetas; cada celda
+  // toma su etiqueta del encabezado de la columna (data-label).
+  function etiquetarTablas(root) {
+    $$('table', root).forEach(t => {
+      const heads = $$('thead th', t).map(th => th.textContent.trim());
+      $$('tbody tr, tfoot tr', t).forEach(tr => {
+        [...tr.children].forEach((td, i) => { if (heads[i]) td.dataset.label = heads[i]; });
+      });
+    });
+  }
+
+  function actualizarBarra(r) {
+    const val = $('#mbarVal');
+    if (!val) return;
+    if (!r) { val.textContent = '—'; val.className = ''; return; }
+    val.textContent = money(r.utilNeta) + (r.ventas > 0 ? ` · ${pct(r.margenNeto)}` : '');
+    val.className = cls(r.utilNeta);
   }
 
   // ---------- Bloque: precio sugerido ----------
@@ -267,6 +291,7 @@
     if (r.ventas === 0 && r.gastosOp === 0 && r.cpv === 0) {
       out.innerHTML = `<div class="card"><div class="empty"><b>Aún no hay datos</b>
         Ingresa tus gastos operativos y tus productos con sus ventas para ver el resultado.</div></div>`;
+      actualizarBarra(null);
       return;
     }
 
@@ -408,6 +433,8 @@
           </ul>
         </details>
       </div>`;
+    etiquetarTablas(out);
+    actualizarBarra(r);
   }
 
   // ---------- Eventos ----------
@@ -465,6 +492,16 @@
   });
 
   $('#btnImprimir').addEventListener('click', () => window.print());
+
+  $('#mbarBtn').addEventListener('click', () => {
+    $('#resultados').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  // Oculta la barra inferior mientras los resultados están en pantalla
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([e]) => {
+      $('#mbar').classList.toggle('oculta', e.isIntersecting);
+    }, { threshold: 0.05 }).observe($('#resultados'));
+  }
 
   // ---------- Inicio ----------
   renderInputs();

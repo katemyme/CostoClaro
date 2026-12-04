@@ -71,7 +71,7 @@ body {
   gap: 24px; padding: 24px 28px; max-width: 1400px; margin: 0 auto; align-items: start;
 }
 @media (max-width: 1000px) {
-  .layout { grid-template-columns: 1fr; padding: 16px; }
+  .layout { grid-template-columns: minmax(0, 1fr); padding: 16px; }
 }
 
 .card {
@@ -125,6 +125,25 @@ input[type=number] { text-align: right; font-variant-numeric: tabular-nums; }
 .row-actions { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
 .proyeccion { font-size: 13px; color: var(--muted); }
 
+/* ---------- Barra inferior (celular / tablet) ---------- */
+.mbar { display: none; }
+@media (max-width: 1000px) {
+  body { padding-bottom: 76px; }
+  .mbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    background: rgba(255, 255, 255, .97); border-top: 1px solid var(--line);
+    box-shadow: 0 -4px 16px rgba(16, 24, 40, .08);
+    transition: transform .25s ease;
+  }
+  .mbar.oculta { transform: translateY(110%); }
+  .mbar-info { display: flex; flex-direction: column; min-width: 0; }
+  .mbar-info span { font-size: 12px; color: var(--muted); }
+  .mbar-info b { font-size: 17px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mbar .btn { flex: none; padding: 10px 16px; }
+}
+
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 
@@ -135,17 +154,30 @@ input[type=number] { text-align: right; font-variant-numeric: tabular-nums; }
 }
 .prod-head { font-size: 12px; color: var(--muted); font-weight: 600; padding: 0 2px 6px; }
 .prod-head span:last-child { width: 34px; }
-.prod-row { margin-bottom: 8px; }
+.prod-row { margin-bottom: 8px; position: relative; }
+.prod-row .cell { font-size: 15px; color: var(--ink); font-weight: 400; gap: 4px; min-width: 0; }
+.mlabel { display: none; }
 
 .metodo { margin-top: 16px; }
 
 @media (max-width: 640px) {
-  .grid2, .grid3 { grid-template-columns: 1fr; }
+  .grid2 { grid-template-columns: 1fr; }
+  .grid3 { grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .grid3 .money .cur { left: 8px; font-size: 11px; }
+  .grid3 .money input { padding-left: 30px; padding-right: 8px; }
   .prod-head { display: none; }
   .prod-row {
-    grid-template-columns: 1fr 1fr 1fr auto; padding: 10px; border: 1px solid var(--line); border-radius: 10px;
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas: "nombre nombre" "costo precio" "unid unid";
+    gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: #fafbfc;
   }
-  .prod-row input[data-k=nombre] { grid-column: 1 / -1; }
+  .prod-row .c-nombre { grid-area: nombre; padding-right: 40px; }
+  .prod-row .c-costo { grid-area: costo; }
+  .prod-row .c-precio { grid-area: precio; }
+  .prod-row .c-unid { grid-area: unid; }
+  .prod-row .c-del { position: absolute; top: 8px; right: 6px; width: 40px; height: 40px; }
+  .mlabel { display: block; font-size: 12px; color: var(--muted); font-weight: 500; }
+  .otros .fila { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto; }
 }
 
 /* ---------- Resultados ---------- */
@@ -216,10 +248,64 @@ details.formulas code { background: #f2f4f7; padding: 1px 5px; border-radius: 4p
 .empty { text-align: center; color: var(--muted); padding: 40px 10px; }
 .empty b { display: block; color: var(--ink); font-size: 16px; margin-bottom: 4px; }
 
+/* ---------- Celular ---------- */
+@media (max-width: 640px) {
+  body { font-size: 14px; }
+  .hide-sm { display: none; }
+  .topbar { position: static; padding: 12px 16px; gap: 10px; }
+  .brand p { display: none; }
+  .actions { display: grid; grid-template-columns: 1fr 1fr; width: 100%; gap: 8px; }
+  .actions select, .actions .btn { width: 100%; padding: 9px 10px; }
+  .layout { padding: 12px; gap: 12px; }
+  .card { padding: 16px; margin-bottom: 12px; }
+  /* 16px evita que el iPhone haga zoom al tocar un campo */
+  input, select { font-size: 16px; padding: 10px 11px; }
+  .icon-btn { width: 40px; height: 42px; }
+
+  .res-head h2 { font-size: 17px; }
+  .hero { padding: 14px 16px; }
+  .hero .big { font-size: 28px; }
+  .hero .sub { font-size: 13px; }
+  .kpi { padding: 10px; }
+  .kpi .val { font-size: 15px; }
+  .sugerido { padding: 14px; }
+  .sugerido .big { font-size: 26px; }
+
+  .bars .bar-row { grid-template-columns: 72px minmax(0, 1fr) auto; gap: 8px; font-size: 12px; }
+  .bars .amt small { display: none; }
+
+  .pe { grid-template-columns: 1fr; }
+  .row-actions .btn { width: 100%; padding: 11px; }
+
+  /* Tablas como tarjetas (2 columnas: etiqueta arriba, valor abajo) */
+  .table-wrap { border: none; overflow: visible; }
+  .table-wrap table, .table-wrap tbody, .table-wrap tfoot { display: block; width: 100%; }
+  .table-wrap thead { display: none; }
+  .table-wrap tr {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px;
+    border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 8px; background: #fff;
+  }
+  .table-wrap tbody tr + tr td, .table-wrap tfoot td { border-top: none; }
+  .table-wrap td {
+    display: flex; flex-direction: column; gap: 1px; padding: 0;
+    white-space: normal; text-align: left; font-size: 14px;
+  }
+  .table-wrap td::before { content: attr(data-label); color: var(--muted); font-size: 11px; font-weight: 500; }
+  .table-wrap td:first-child {
+    grid-column: 1 / -1; font-weight: 700; font-size: 15px;
+    padding-bottom: 8px; border-bottom: 1px solid var(--line);
+  }
+  .table-wrap td:first-child::before { content: none; }
+  .table-wrap td:empty { display: none; }
+  .table-wrap td .tag { align-self: flex-start; margin-top: 2px; }
+  .table-wrap tfoot tr { background: #f8fafc; }
+  .table-wrap tfoot td { background: none; }
+}
+
 /* ---------- Impresión ---------- */
 @media print {
   body { background: #fff; }
-  .topbar .actions, .inputs { display: none; }
+  .topbar .actions, .inputs, .mbar { display: none !important; }
   .topbar { position: static; border: none; padding: 0 0 10px; }
   .layout { display: block; padding: 0; }
   .results { position: static; }

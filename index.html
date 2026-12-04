@@ -22,7 +22,7 @@
       </select>
       <button id="btnEjemplo" class="btn ghost" type="button">Cargar ejemplo</button>
       <button id="btnLimpiar" class="btn ghost" type="button">Limpiar</button>
-      <button id="btnImprimir" class="btn" type="button">Imprimir reporte</button>
+      <button id="btnImprimir" class="btn" type="button">Imprimir<span class="hide-sm"> reporte</span></button>
     </div>
   </header>
 
@@ -46,13 +46,13 @@
         <p class="hint">Son los gastos que pagas aunque vendas poco o mucho. El sistema los reparte entre tus productos.</p>
         <div class="grid3">
           <label>Agua
-            <span class="money"><span class="cur">C$</span><input data-field="agua" type="number" min="0" step="0.01" placeholder="0.00"></span>
+            <span class="money"><span class="cur">C$</span><input data-field="agua" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></span>
           </label>
           <label>Luz
-            <span class="money"><span class="cur">C$</span><input data-field="luz" type="number" min="0" step="0.01" placeholder="0.00"></span>
+            <span class="money"><span class="cur">C$</span><input data-field="luz" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></span>
           </label>
           <label>Renta
-            <span class="money"><span class="cur">C$</span><input data-field="renta" type="number" min="0" step="0.01" placeholder="0.00"></span>
+            <span class="money"><span class="cur">C$</span><input data-field="renta" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></span>
           </label>
         </div>
         <h3>Otros gastos operativos</h3>
@@ -81,7 +81,7 @@
         <p class="hint">Calcula cuánto % subirle al costo de cada producto para cubrir los gastos operativos y dejarte la ganancia que quieres.</p>
         <div class="grid2">
           <label>Ganancia que quieres (% del precio de venta)
-            <span class="pct-wrap"><input data-field="margenObjetivo" type="number" min="0" max="90" step="0.5" placeholder="20"><span class="suf">%</span></span>
+            <span class="pct-wrap"><input data-field="margenObjetivo" type="number" inputmode="decimal" min="0" max="90" step="0.5" placeholder="20"><span class="suf">%</span></span>
           </label>
           <label>Cómo cargar los gastos al precio
             <select data-field="metodoPrecio">
@@ -96,6 +96,12 @@
     <!-- ============ RESULTADOS ============ -->
     <section class="results" id="resultados" aria-live="polite"></section>
   </main>
+
+  <!-- Barra inferior (solo celular/tablet): resumen y acceso rápido a resultados -->
+  <div class="mbar" id="mbar">
+    <div class="mbar-info"><span>Ganancia neta</span><b id="mbarVal">—</b></div>
+    <button id="mbarBtn" class="btn" type="button">Ver resultados</button>
+  </div>
 
   <script src="app.js"></script>
 </body>
